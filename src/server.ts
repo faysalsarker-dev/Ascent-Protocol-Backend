@@ -2,8 +2,8 @@ import app from './app';
 
 import { Server } from "http";
 import config from './app/config';
-import { PrismaClient } from '@prisma/client';
-const prisma = new PrismaClient();
+
+import { prisma } from './lib/db/prisma';
 let server: Server;
 (async () => {
   try {

@@ -1,0 +1,76 @@
+// // Enums for the AURA Fitness platform
+
+// enum UserRole {
+//   USER
+//   ADMIN
+// }
+
+// enum FitnessGoal {
+//   BUILD_MUSCLE
+//   LOSE_WEIGHT
+//   GAIN_STRENGTH
+//   IMPROVE_ENDURANCE
+//   GENERAL_FITNESS
+// }
+
+// enum MuscleGroup {
+//   CHEST
+//   BACK
+//   SHOULDERS
+//   BICEPS
+//   TRICEPS
+//   LEGS
+//   GLUTES
+//   CORE
+//   CARDIO
+//   FULL_BODY
+// }
+
+// enum WorkoutStatus {
+//   COMPLETED
+//   IN_PROGRESS
+//   SKIPPED
+// }
+
+// enum Mood {
+//   EXCELLENT
+//   GOOD
+//   AVERAGE
+//   TIRED
+//   POOR
+// }
+
+// enum InsightType {
+//   MOTIVATION
+//   PERFORMANCE_ANALYSIS
+//   FORM_CORRECTION
+//   PROGRESSION_TIP
+//   MUSCLE_BALANCE
+//   PLAN_REVIEW
+// }
+
+// enum ExerciseCategory {
+//   STRENGTH
+//   CARDIO
+//   FLEXIBILITY
+//   BALANCE
+//   PLYOMETRIC
+// }
+
+// enum Equipment {
+//   BARBELL
+//   DUMBBELL
+//   MACHINE
+//   CABLE
+//   BODYWEIGHT
+//   RESISTANCE_BAND
+//   KETTLEBELL
+//   NONE
+// }
+
+// enum Difficulty {
+//   BEGINNER
+//   INTERMEDIATE
+//   ADVANCED
+// }
+

@@ -1,3 +1,2 @@
-import { PrismaClient } from "@prisma/client";
-
-export const prisma = new PrismaClient();
+// Re-export from lib/db/prisma for consistency
+export { prisma } from "../../lib/db/prisma";

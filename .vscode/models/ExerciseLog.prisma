@@ -1,0 +1,27 @@
+// model ExerciseLog {
+//   id             String     @id @default(uuid()) @db.Uuid
+//   workoutLogId   String     @db.Uuid
+//   exerciseName   String     @db.VarChar(255)
+//   muscleGroup    MuscleGroup
+//   targetMuscle   Json       // { primary: [], secondary: [] }
+//   sets           Int
+//   reps           Json       // Integer or array [12, 10, 8] for set-by-set
+//   weight         Float?     // kg or lbs
+//   restTime       Int?       // seconds
+//   formRating     Int?       // 1-5
+//   difficultyRating Int?     // 1-5
+//   notes          String?    @db.Text
+//   previousSets   Int?
+//   previousReps   Json?
+//   previousWeight Float?
+//   isPR           Boolean    @default(false)
+//   createdAt      DateTime   @default(now()) @db.Timestamp
+
+//   // Relations
+//   workoutLog     WorkoutLog @relation(fields: [workoutLogId], references: [id], onDelete: Cascade)
+
+//   @@index([workoutLogId])
+//   @@index([muscleGroup])
+//   @@map("exercise_logs")
+// }
+

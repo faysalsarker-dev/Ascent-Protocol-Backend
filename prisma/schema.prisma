@@ -1,7 +1,6 @@
 
 generator client {
   provider = "prisma-client-js"
-  // output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -9,29 +8,335 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ============================================
+// ENUMS
+// ============================================
 
-model Post {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  title     String   @db.VarChar(255)
-  content   String?
-  published Boolean  @default(false)
-  author    User     @relation(fields: [authorId], references: [id])
-  authorId  Int
+enum UserRole {
+  USER
+  ADMIN
 }
 
-model Profile {
-  id     Int     @id @default(autoincrement())
-  bio    String?
-  user   User    @relation(fields: [userId], references: [id])
-  userId Int     @unique
+enum FitnessGoal {
+  BUILD_MUSCLE
+  LOSE_WEIGHT
+  GAIN_STRENGTH
+  IMPROVE_ENDURANCE
+  GENERAL_FITNESS
 }
+
+enum MuscleGroup {
+  CHEST
+  BACK
+  SHOULDERS
+  BICEPS
+  TRICEPS
+  LEGS
+  GLUTES
+  CORE
+  CARDIO
+  FULL_BODY
+}
+
+enum WorkoutStatus {
+  PLANNED          // Not started yet
+  IN_PROGRESS      // Currently working out
+  COMPLETED        // Finished
+  SKIPPED          // Missed this day
+}
+
+enum Mood {
+  EXCELLENT
+  GOOD
+  AVERAGE
+  TIRED
+  POOR
+}
+
+enum Gender {
+  MALE
+  FEMALE
+ OTHERS
+}
+
+// ============================================
+// USER MODEL - Your Profile & Stats
+// PURPOSE: Store user info and Solo Leveling progress
+// ============================================
 
 model User {
-  id      Int      @id @default(autoincrement())
-  email   String   @unique
-  name    String?
-  posts   Post[]
-  profile Profile?
+  id              String        @id @default(uuid()) @db.Uuid
+  email           String        @unique @db.VarChar(255)
+  name            String?       @db.VarChar(255)
+  password        String        @db.VarChar(255)
+  role            UserRole      @default(USER)
+  avatar          String?       @db.Text
+  
+  // Solo Leveling Stats (Auto-calculated from workouts)
+  level           Int           @default(1)
+  xp              Int           @default(0)
+  totalWorkouts   Int           @default(0)
+  currentStreak   Int           @default(0)
+  longestStreak   Int           @default(0)
+  
+  // User Physical Info
+  dateOfBirth     DateTime?     @db.Timestamp
+  weight          Float?        // kg
+  height          Float?        // cm
+  currentGoal     FitnessGoal?
+  gender          Gender?
+  
+  // Account Status
+  isEmailVerified Boolean       @default(false)
+  isActive        Boolean       @default(true)
+  lastLoginAt     DateTime?     @db.Timestamp
+  createdAt       DateTime      @default(now()) @db.Timestamp
+  updatedAt       DateTime      @updatedAt @db.Timestamp
+
+  // Relations
+  weeklyPlans     WeeklyPlan[]
+  workoutSessions WorkoutSession[]
+  achievements    Achievement[]
+  chatMessages    ChatMessage[]
+
+  @@index([email])
+  @@map("users")
+}
+
+// ============================================
+// WEEKLY PLAN MODEL - Your Complete Schedule
+// PURPOSE: Container for your 7-day workout program
+// USAGE: Create/Update/View your workout schedule
+// ============================================
+
+model WeeklyPlan {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String      @db.Uuid
+  name        String      @db.VarChar(255)      // "My Muscle Building Plan"
+  description String?     @db.Text
+  isActive    Boolean     @default(true)        // Only 1 active plan per user
+  startDate   DateTime    @default(now()) @db.Timestamp
+  endDate     DateTime?   @db.Timestamp
+  createdAt   DateTime    @default(now()) @db.Timestamp
+  updatedAt   DateTime    @updatedAt @db.Timestamp
+
+  // Relations
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workoutDays WorkoutDay[]
+
+  @@index([userId, isActive])
+  @@map("weekly_plans")
+}
+
+// ============================================
+// WORKOUT DAY MODEL - Single Day in Week
+// PURPOSE: Represents one day (e.g., "Monday - Chest & Shoulder")
+// USAGE: View day details, list exercises for the day
+// ============================================
+
+model WorkoutDay {
+  id            String      @id @default(uuid()) @db.Uuid
+  weeklyPlanId  String      @db.Uuid
+  
+  // Day Configuration
+  dayOfWeek     Int         // 1=Monday, 2=Tuesday, ..., 7=Sunday
+  name          String      @db.VarChar(255)  // "Chest & Shoulder"
+  isRestDay     Boolean     @default(false)
+  notes         String?     @db.Text
+  
+  // Ordering
+  order         Int         @default(0)
+  
+  createdAt     DateTime    @default(now()) @db.Timestamp
+  updatedAt     DateTime    @updatedAt @db.Timestamp
+
+  // Relations
+  weeklyPlan    WeeklyPlan  @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
+  exercises     PlannedExercise[]
+  sessions      WorkoutSession[]
+
+  @@index([weeklyPlanId])
+ @@unique([weeklyPlanId, dayOfWeek])
+  @@map("workout_days")
+}
+
+// ============================================
+// PLANNED EXERCISE MODEL - Exercise Template
+// PURPOSE: Your "todo list" of exercises for each day
+// USAGE: Add/Edit/Delete exercises in your plan
+// ============================================
+
+model PlannedExercise {
+  id            String      @id @default(uuid()) @db.Uuid
+  workoutDayId  String      @db.Uuid
+  
+  // Exercise Details
+  exerciseName  String      @db.VarChar(255)  // "Incline Bench Press"
+  muscleGroup   MuscleGroup
+  
+  // Target Plan (What you PLAN to do)
+  targetSets    Int         // 3
+  targetReps    String      @db.VarChar(50)   // "8-12"
+  targetWeight  Float?      // Suggested weight
+  restSeconds   Int?        // 60, 90, 120
+  
+  // Instructions
+  notes         String?     @db.Text
+  videoUrl      String?     @db.Text
+  
+  // Order in the workout
+  order         Int         @default(0)
+  
+  createdAt     DateTime    @default(now()) @db.Timestamp
+  updatedAt     DateTime    @updatedAt @db.Timestamp
+
+  // Relations
+  workoutDay    WorkoutDay  @relation(fields: [workoutDayId], references: [id], onDelete: Cascade)
+
+  @@index([workoutDayId])
+  @@index([muscleGroup])
+  @@map("planned_exercises")
+}
+
+// ============================================
+// WORKOUT SESSION MODEL - Actual Workout Record
+// PURPOSE: Records EACH TIME you work out
+// USAGE: Track progress over time, see workout history
+// ============================================
+
+model WorkoutSession {
+  id            String        @id @default(uuid()) @db.Uuid
+  userId        String        @db.Uuid
+  workoutDayId  String?       @db.Uuid
+  
+  // Session Info
+  sessionDate   DateTime      @db.Timestamp
+  dayName       String        @db.VarChar(255)  // "Chest & Shoulder"
+  status        WorkoutStatus @default(IN_PROGRESS)
+  
+  // Timing
+  startedAt     DateTime      @db.Timestamp
+  completedAt   DateTime?     @db.Timestamp
+  durationMin   Int?
+  
+  // Performance Metrics (Calculated from ExerciseSet)
+  totalSets     Int           @default(0)
+  totalVolume   Float?        // Sum of (sets × reps × weight)
+  
+  // User Feedback
+  mood          Mood?
+  energyLevel   Int?          // 1-10
+  notes         String?       @db.Text
+  
+  // Gamification
+  xpEarned      Int           @default(0)
+  
+  createdAt     DateTime      @default(now()) @db.Timestamp
+  updatedAt     DateTime      @updatedAt @db.Timestamp
+
+  // Relations
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workoutDay    WorkoutDay?   @relation(fields: [workoutDayId], references: [id], onDelete: SetNull)
+  exerciseSets  ExerciseSet[]
+
+  @@index([userId, sessionDate])
+  @@index([workoutDayId])
+  @@map("workout_sessions")
+}
+
+// ============================================
+// EXERCISE SET MODEL - Individual Set Data
+// PURPOSE: Records every single set you perform
+// USAGE: Track detailed progress, compare performance
+// ============================================
+
+model ExerciseSet {
+  id              String          @id @default(uuid()) @db.Uuid
+  sessionId       String          @db.Uuid
+  
+  // Exercise Info
+  exerciseName    String          @db.VarChar(255)
+  muscleGroup     MuscleGroup
+  
+  // Set Details (What you ACTUALLY did)
+  setNumber       Int             // 1, 2, 3
+  reps            Int             // 12
+  weight          Float?          // 15.0
+  restSeconds     Int?
+  
+  // Quality Ratings
+  formRating      Int?            // 1-5
+  difficulty      Int?            // 1-5
+  isPersonalRecord Boolean        @default(false)
+  
+  // Comparison (For AI suggestions)
+  previousReps    Int?
+  previousWeight  Float?
+  improvement     Float?
+  
+  // Notes
+  notes           String?         @db.Text
+  
+  createdAt       DateTime        @default(now()) @db.Timestamp
+
+  // Relations
+  session         WorkoutSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([exerciseName])
+  @@index([muscleGroup])
+  @@map("exercise_sets")
+}
+
+
+
+
+
+
+
+
+
+model ChatMessage {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  role      String   @db.VarChar(20)  // 'user' or 'assistant'
+  content   String   @db.Text
+  messageType String @db.VarChar(50)  // 'chat', 'pre_workout', 'post_workout', 'plan_review'
+  createdAt DateTime @default(now()) @db.Timestamp
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("chat_messages")
+}
+
+
+
+
+
+
+
+// ============================================
+// ACHIEVEMENT MODEL - Rewards System
+// PURPOSE: Solo Leveling style achievements
+// USAGE: Display unlocked achievements, motivate users
+// ============================================
+
+model Achievement {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  
+  title       String    @db.VarChar(255)
+  description String    @db.Text
+  iconUrl     String?   @db.Text
+  xpReward    Int       @default(0)
+  
+  unlockedAt  DateTime  @default(now()) @db.Timestamp
+  isRead      Boolean   @default(false)
+
+  // Relations
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("achievements")
 }

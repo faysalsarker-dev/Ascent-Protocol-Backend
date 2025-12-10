@@ -1,0 +1,33 @@
+// model WorkoutLog {
+//   id            String        @id @default(uuid()) @db.Uuid
+//   userId        String        @db.Uuid
+//   workoutDayId  String?       @db.Uuid
+//   workoutPlanId String?       @db.Uuid
+//   dayName       String        @db.VarChar(255)
+//   status        WorkoutStatus @default(IN_PROGRESS)
+//   startedAt     DateTime      @db.Timestamp
+//   completedAt   DateTime?     @db.Timestamp
+//   duration      Int?          // minutes
+//   totalVolume   Float?        // sum of all sets * reps * weight
+//   totalSets     Int?          @default(0)
+//   averageRest   Int?          // seconds
+//   notes         String?       @db.Text
+//   mood          Mood?
+//   energyLevel   Int?          // 1-10
+//   xpEarned      Int?          @default(0)
+//   createdAt     DateTime      @default(now()) @db.Timestamp
+//   updatedAt     DateTime      @updatedAt @db.Timestamp
+
+//   // Relations
+//   user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+//   workoutDay    WorkoutDay?   @relation(fields: [workoutDayId], references: [id], onDelete: SetNull)
+//   workoutPlan   WorkoutPlan?  @relation(fields: [workoutPlanId], references: [id], onDelete: SetNull)
+//   exerciseLogs  ExerciseLog[]
+//   aiInsight     AIInsight?
+
+//   @@index([userId])
+//   @@index([userId, completedAt])
+//   @@index([workoutPlanId])
+//   @@map("workout_logs")
+// }
+
