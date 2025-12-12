@@ -44,6 +44,8 @@ async function register(data: { email: string; name: string; password: string })
         email: true,
         name: true,
         role: true,
+        avatar:true,
+  
         createdAt: true,
       },
     });
@@ -51,6 +53,8 @@ async function register(data: { email: string; name: string; password: string })
 
  const accessToken = generateAccessToken({
     userId: user.id,
+  name:user.name as string,
+    avatar:user.avatar as string,
     email: user.email,
     role: user.role,
     level: 1,
@@ -59,6 +63,8 @@ async function register(data: { email: string; name: string; password: string })
   const refreshToken = generateRefreshToken({
      userId: user.id,
     email: user.email,
+      name:user.name as string,
+    avatar:user.avatar as string,
     role: user.role,
     level: 1,
   });
@@ -99,13 +105,17 @@ async function login(data: { email: string; password: string }) {
   const accessToken = generateAccessToken({
     userId: user.id,
     email: user.email,
+      name:user.name as string,
+    avatar:user.avatar as string,
     role: user.role,
     level: user.level,
   });
 
   const refreshToken = generateRefreshToken({
-     userId: user.id,
+   userId: user.id,
     email: user.email,
+      name:user.name as string,
+    avatar:user.avatar as string,
     role: user.role,
     level: user.level,
   });
@@ -146,6 +156,10 @@ async function getCurrentUser(userId: string) {
         height: true,
         level: true,
         xp: true,
+        currentStreak:true,
+        totalWorkouts:true,
+        longestStreak:true,
+
         currentGoal: true,
         createdAt: true,
       },
@@ -233,6 +247,8 @@ if (!user) {
   // Generate tokens
   const accessToken = generateAccessToken({
     userId: user.id,
+    name:user.name as string,
+    avatar:user.avatar as string,
     email: user.email,
     role: user.role,
     level: user.level,
@@ -240,6 +256,8 @@ if (!user) {
 
   const refreshToken = generateRefreshToken({
         userId: user.id,
+         name:user.name as string,
+    avatar:user.avatar as string,
     email: user.email,
     role: user.role,
     level: user.level,
@@ -432,6 +450,17 @@ async function updateUser(
     user,
   };
 }
+
+
+
+
+
+
+
+
+
+
+
 
 /**
  * Auth Service

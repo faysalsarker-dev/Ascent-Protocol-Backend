@@ -5,23 +5,19 @@ const genai_1 = require("@google/genai");
 const DEFAULT_MODEL = 'gemini-2.5-flash';
 const ai = new genai_1.GoogleGenAI({});
 const DEFAULT_CONFIG = {
-    // A reasonable default system instruction for general Q&A
     systemInstruction: "You are a helpful, concise, and expert AI assistant.",
-    // A moderate temperature for balance between creativity and accuracy
     temperature: 0.7,
-    // Set a maximum response length to save tokens and ensure performance
     maxOutputTokens: 1024,
 };
-async function systeamAi(content, model = DEFAULT_MODEL, config = {}) {
-    // Merge the default config with any user-provided config
+async function systeamAi(input, config = {}) {
     const finalConfig = {
         ...DEFAULT_CONFIG,
         ...config,
     };
     try {
         const response = await ai.models.generateContent({
-            model: model,
-            contents: content,
+            model: DEFAULT_MODEL,
+            contents: input,
             config: finalConfig,
         });
         return response.text;

@@ -35,12 +35,15 @@ async function register(data) {
                 email: true,
                 name: true,
                 role: true,
+                avatar: true,
                 createdAt: true,
             },
         });
     });
     const accessToken = (0, jwt_1.generateAccessToken)({
         userId: user.id,
+        name: user.name,
+        avatar: user.avatar,
         email: user.email,
         role: user.role,
         level: 1,
@@ -48,6 +51,8 @@ async function register(data) {
     const refreshToken = (0, jwt_1.generateRefreshToken)({
         userId: user.id,
         email: user.email,
+        name: user.name,
+        avatar: user.avatar,
         role: user.role,
         level: 1,
     });
@@ -83,12 +88,16 @@ async function login(data) {
     const accessToken = (0, jwt_1.generateAccessToken)({
         userId: user.id,
         email: user.email,
+        name: user.name,
+        avatar: user.avatar,
         role: user.role,
         level: user.level,
     });
     const refreshToken = (0, jwt_1.generateRefreshToken)({
         userId: user.id,
         email: user.email,
+        name: user.name,
+        avatar: user.avatar,
         role: user.role,
         level: user.level,
     });
@@ -123,6 +132,9 @@ async function getCurrentUser(userId) {
                 height: true,
                 level: true,
                 xp: true,
+                currentStreak: true,
+                totalWorkouts: true,
+                longestStreak: true,
                 currentGoal: true,
                 createdAt: true,
             },
@@ -187,12 +199,16 @@ async function refreshToken(token) {
     // Generate tokens
     const accessToken = (0, jwt_1.generateAccessToken)({
         userId: user.id,
+        name: user.name,
+        avatar: user.avatar,
         email: user.email,
         role: user.role,
         level: user.level,
     });
     const refreshToken = (0, jwt_1.generateRefreshToken)({
         userId: user.id,
+        name: user.name,
+        avatar: user.avatar,
         email: user.email,
         role: user.role,
         level: user.level,

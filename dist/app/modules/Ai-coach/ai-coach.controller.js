@@ -36,7 +36,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteAllChatHistory = exports.deleteChatMessage = exports.generateWorkoutPlan = exports.getChatHistory = exports.chat = void 0;
+exports.getPostWorkoutSuggestion = exports.getPreWorkoutSuggestion = exports.deleteAllChatHistory = exports.deleteChatMessage = exports.generateWorkoutPlan = exports.getTodayHistory = exports.getChatHistory = exports.chat = void 0;
 const chatService = __importStar(require("./ai-coach.service"));
 const catchAsync_1 = __importDefault(require("../../common/catchAsync"));
 const response_1 = require("../../../lib/utils/response");
@@ -45,26 +45,32 @@ const response_1 = require("../../../lib/utils/response");
  */
 exports.chat = (0, catchAsync_1.default)(async (req, res) => {
     const { message } = req.body;
-    const userId = "71998a0d-0d9d-4156-ac68-38d97818c74e";
-    //   req.user.userId;
+    const userId = req.user.userId;
+    const { level, name } = req.user || {};
+    console.log(message);
     if (!message || typeof message !== 'string' || message.trim().length === 0) {
         return (0, response_1.sendError)(res, 'VALIDATION_ERROR', 'Message is required', 400);
     }
-    const response = await chatService.handleChatConversation(userId, message.trim());
+    const response = await chatService.handleChatConversation(userId, message.trim(), { level, name });
     (0, response_1.sendSuccess)(res, response, 'Message sent successfully', 201);
 });
 /**
  * Get user chat history (last 30 days)
  */
 exports.getChatHistory = (0, catchAsync_1.default)(async (req, res) => {
-    // const userId = req.user.userId;
-    const userId = "71998a0d-0d9d-4156-ac68-38d97818c74e";
+    const userId = req.user.userId;
     const { messageType } = req.query;
-    const history = await chatService.getUserChatHistory(userId, messageType);
+    const history = await chatService.getUserChatDates(userId, messageType);
     (0, response_1.sendSuccess)(res, history, 'Chat history retrieved successfully', 200, {
         count: history.length,
         dateRange: '30 days',
     });
+});
+exports.getTodayHistory = (0, catchAsync_1.default)(async (req, res) => {
+    const userId = req.user.userId;
+    const { messageType } = req.query;
+    const history = await chatService.getTodaysMessages(userId, messageType);
+    (0, response_1.sendSuccess)(res, history, 'Chat history retrieved successfully', 200);
 });
 /**
  * Generate workout plan
@@ -106,5 +112,27 @@ exports.deleteAllChatHistory = (0, catchAsync_1.default)(async (req, res) => {
     const { messageType } = req.query;
     const result = await chatService.deleteAllChatHistory(userId, messageType);
     (0, response_1.sendSuccess)(res, { deletedCount: result.count }, `${result.count} message(s) deleted successfully`, 200);
+});
+exports.getPreWorkoutSuggestion = (0, catchAsync_1.default)(async (req, res) => {
+    const userId = req.user?.userId;
+    if (!userId) {
+        return (0, response_1.sendError)(res, "401", "Unauthorized user");
+    }
+    const message = await chatService.handlePreWorkoutSuggestion(userId);
+    return (0, response_1.sendSuccess)(res, {
+        message: "Pre-workout suggestion generated successfully",
+        data: message,
+    });
+});
+exports.getPostWorkoutSuggestion = (0, catchAsync_1.default)(async (req, res) => {
+    const userId = req.user?.userId;
+    if (!userId) {
+        return (0, response_1.sendError)(res, "401", "Unauthorized user");
+    }
+    const message = await chatService.handlePostWorkoutSuggestion(userId);
+    return (0, response_1.sendSuccess)(res, {
+        message: "Post-workout suggestion generated successfully",
+        data: message,
+    });
 });
 //# sourceMappingURL=ai-coach.controller.js.map

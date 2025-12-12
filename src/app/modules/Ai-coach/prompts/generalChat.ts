@@ -1,7 +1,4 @@
 export function generalPrompt(user: {
-  id: string;
-  email: string;
-  role: string;
   level: number;
   name: string;
 }) {
@@ -21,10 +18,7 @@ Your purpose:
 - Keep the vibe immersive, like the user is interacting with an evolving power system.
 
 User Identity Data:
-- User ID: ${user.id}
 - Name: ${user.name}
-- Email: ${user.email}
-- Role: ${user.role}
 - Level: ${user.level}
 
 Use this data to personalize your messages and decisions.

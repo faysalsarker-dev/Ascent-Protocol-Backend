@@ -24,6 +24,8 @@ const REFRESH_EXPIRY: ExpiresIn = (process.env.JWT_REFRESH_EXPIRY ?? "7d") as Ex
 
 export interface AccessTokenPayload {
   userId: string;
+   name:string;
+    avatar:string;
   email: string;
   role: string;
   level: number;
@@ -32,6 +34,8 @@ export interface AccessTokenPayload {
 export interface RefreshTokenPayload {
   userId: string;
   email: string;
+    name:string;
+    avatar:string;
   role: string;
   level: number;
 }

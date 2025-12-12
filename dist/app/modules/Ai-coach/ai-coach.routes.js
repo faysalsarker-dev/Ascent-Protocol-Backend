@@ -33,16 +33,19 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-// src/routes/chat.routes.ts
 const express_1 = require("express");
 const chatController = __importStar(require("./ai-coach.controller"));
+const auth_1 = require("../../../lib/middleware/auth");
 const router = (0, express_1.Router)();
 // Apply authentication to all routes
-// router.use(authMiddleware());
+router.use((0, auth_1.authMiddleware)());
 // Chat routes
 router.post('/chat', chatController.chat);
 router.get('/history', chatController.getChatHistory);
+router.get('/today', chatController.getTodayHistory);
 router.post('/workout-plan', chatController.generateWorkoutPlan);
+router.get("/pre-workout", chatController.getPreWorkoutSuggestion);
+router.post("/post-workout", chatController.getPostWorkoutSuggestion);
 router.delete('/message/:messageId', chatController.deleteChatMessage);
 router.delete('/history', chatController.deleteAllChatHistory);
 exports.default = router;

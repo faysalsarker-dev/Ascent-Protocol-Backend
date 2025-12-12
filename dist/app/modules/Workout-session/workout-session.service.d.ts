@@ -344,7 +344,7 @@ export declare class WorkoutSessionService {
         totalSets: number;
         totalVolume: number | null;
         xpEarned: number;
-    }) | "NOT START">;
+    }) | null>;
     static getLastSession(userId: string, dayOfWeek: number): Promise<({
         workoutDay: {
             name: string;

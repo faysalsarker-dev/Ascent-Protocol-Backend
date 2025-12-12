@@ -12,6 +12,7 @@ const planned_exercise_routes_1 = __importDefault(require("../modules/Planned-ex
 const workout_session_routes_1 = __importDefault(require("../modules/Workout-session/workout-session.routes"));
 const exercise_set_routes_1 = __importDefault(require("../modules/Exercise-set/exercise-set.routes"));
 const ai_coach_routes_1 = __importDefault(require("../modules/Ai-coach/ai-coach.routes"));
+const dashboard_routes_1 = __importDefault(require("../modules/dashboard/dashboard.routes"));
 const router = express_1.default.Router();
 const moduleRoutes = [
     {
@@ -45,6 +46,10 @@ const moduleRoutes = [
     {
         path: "/api/systeam-ai",
         route: ai_coach_routes_1.default,
+    },
+    {
+        path: "/api/dashboard",
+        route: dashboard_routes_1.default,
     },
 ];
 moduleRoutes.forEach((route) => {

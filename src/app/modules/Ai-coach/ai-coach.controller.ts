@@ -9,15 +9,14 @@ import { sendError, sendSuccess } from '../../../lib/utils/response';
  */
 export const chat = catchAsync(async (req: Request, res: Response) => {
   const { message } = req.body;
-  const userId =  "71998a0d-0d9d-4156-ac68-38d97818c74e" 
-  //   req.user.userId;
-
+  const userId =  req.user.userId
+const {level , name} = req.user || {}
+console.log(message);
   if (!message || typeof message !== 'string' || message.trim().length === 0) {
     return sendError(res, 'VALIDATION_ERROR', 'Message is required', 400);
   }
 
-  const response = await chatService.handleChatConversation(userId, message.trim());
-
+  const response = await chatService.handleChatConversation(userId, message.trim(), {level , name});
   sendSuccess(
     res,
     response,
@@ -30,12 +29,12 @@ export const chat = catchAsync(async (req: Request, res: Response) => {
  * Get user chat history (last 30 days)
  */
 export const getChatHistory = catchAsync(async (req: Request, res: Response) => {
-  // const userId = req.user.userId;
-    const userId =  "71998a0d-0d9d-4156-ac68-38d97818c74e" 
+  const userId = req.user.userId;
+   
 
   const { messageType } = req.query;
 
-  const history = await chatService.getUserChatHistory(
+  const history = await chatService.getUserChatDates(
     userId,
     messageType as string | undefined
   );
@@ -51,6 +50,30 @@ export const getChatHistory = catchAsync(async (req: Request, res: Response) => 
     }
   );
 });
+
+
+export const getTodayHistory = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.userId;
+   
+
+  const { messageType } = req.query;
+
+  const history = await chatService.getTodaysMessages(
+    userId,
+    messageType as string | undefined
+  );
+
+  sendSuccess(
+    res,
+    history,
+    'Chat history retrieved successfully',
+    200,
+    
+  );
+});
+
+
+
 
 /**
  * Generate workout plan
@@ -136,4 +159,37 @@ export const deleteAllChatHistory = catchAsync(async (req: Request, res: Respons
     `${result.count} message(s) deleted successfully`,
     200
   );
+});
+
+
+
+export const getPreWorkoutSuggestion = catchAsync(async (req, res) => {
+  const userId = req.user?.userId;
+
+  if (!userId) {
+    return sendError(res,"401", "Unauthorized user");
+  }
+
+  const message = await chatService.handlePreWorkoutSuggestion(userId);
+
+  return sendSuccess(res, {
+    message: "Pre-workout suggestion generated successfully",
+    data: message,
+  });
+});
+
+
+
+export const getPostWorkoutSuggestion = catchAsync(async (req, res) => {
+  const userId = req.user?.userId;
+ if (!userId) {
+    return sendError(res,"401", "Unauthorized user" );
+  }
+
+  const message = await chatService.handlePostWorkoutSuggestion(userId);
+
+  return sendSuccess(res, {
+    message: "Post-workout suggestion generated successfully",
+    data: message,
+  });
 });

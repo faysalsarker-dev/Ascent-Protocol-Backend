@@ -318,10 +318,20 @@ export class WorkoutSessionService {
    * Get current in-progress session for user
    */
   static async getCurrentSession(userId: string) {
+const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+
+  const endOfToday = new Date();
+  endOfToday.setHours(23, 59, 59, 999);
+
     const session = await prisma.workoutSession.findFirst({
       where: {
         userId,
         status: WorkoutStatus.IN_PROGRESS,
+          startedAt: {
+        gte: startOfToday,
+        lte: endOfToday,
+      },
       },
       include: {
         workoutDay: {
@@ -341,7 +351,7 @@ export class WorkoutSessionService {
       orderBy: { startedAt: 'desc' },
     });
 
-   return session ?? "NOT START"
+   return session ?? null
   }
 
 

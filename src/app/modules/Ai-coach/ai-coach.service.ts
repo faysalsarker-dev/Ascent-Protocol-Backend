@@ -1,5 +1,8 @@
 import { prisma } from "../../common/prisma";
 import { systeamAi } from "../../config/gemini.config";
+import { generalPrompt } from "./prompts/generalChat";
+import { postWorkoutPrompt } from "./prompts/postWorkoutPrompt";
+import { preWorkoutPrompt } from "./prompts/preWorkoutPrompt";
 
 
 interface ChatMessageInput {
@@ -9,9 +12,7 @@ interface ChatMessageInput {
   messageType: 'chat' | 'pre_workout' | 'post_workout' | 'plan_review';
 }
 
-/**
- * Create a new chat message
- */
+
 export async function createChatMessage(data: ChatMessageInput) {
   return await prisma.chatMessage.create({
     data,
@@ -21,37 +22,47 @@ export async function createChatMessage(data: ChatMessageInput) {
 /**
  * Handle normal conversation
  */
-export async function handleChatConversation(userId: string, userMessage: string) {
+export async function handleChatConversation(
+  userId: string, 
+  userMessage: string,
+  user:{
+  
+  level: number;
+  name: string;
+  }
+) {
   // Save user message
   await createChatMessage({
     userId,
-    role: 'user',
+    role: "user",
     content: userMessage,
-    messageType: 'chat',
+    messageType: "chat",
   });
 
-  // Get recent conversation history for context (last 10 messages)
+  // Fetch last 5 messages
   const recentMessages = await prisma.chatMessage.findMany({
     where: {
       userId,
-      messageType: 'chat',
+      messageType: "chat",
     },
-    orderBy: { createdAt: 'desc' },
-    take: 10,
+    orderBy: { createdAt: "desc" },
+    take: 5,
   });
 
-  // Build context from recent messages (reverse to chronological order)
+  // Build chat context
   const context = recentMessages
     .reverse()
     .map(msg => `${msg.role}: ${msg.content}`)
-    .join('\n');
+    .join("\n");
 
-  // Generate AI response with context
+  // Build system prompt
+  const systemPrompt = generalPrompt(user);
+
+  // Generate AI response using Gemini
   const aiResponse = await systeamAi(
     `Previous conversation:\n${context}\n\nUser: ${userMessage}`,
-    'gemini-2.5-flash',
     {
-      systemInstruction: 'You are a helpful fitness and health AI assistant. Provide concise, expert advice.',
+      systemInstruction: systemPrompt,
       temperature: 0.7,
       maxOutputTokens: 1024,
     }
@@ -60,13 +71,14 @@ export async function handleChatConversation(userId: string, userMessage: string
   // Save AI response
   const assistantMessage = await createChatMessage({
     userId,
-    role: 'assistant',
-    content: aiResponse as string,
-    messageType: 'chat',
+    role: "assistant",
+    content: aiResponse as string, 
+    messageType: "chat",
   });
 
   return assistantMessage;
 }
+
 
 /**
  * Get user chat history for the last 30 days
@@ -86,6 +98,63 @@ export async function getUserChatHistory(userId: string, messageType?: string) {
     orderBy: { createdAt: 'asc' },
   });
 }
+
+export async function getUserChatDates(userId: string, messageType?: string) {
+  // Fetch only distinct dates of the last messages
+  const dates = await prisma.chatMessage.groupBy({
+    by: ["createdAt"],
+    where: {
+      userId,
+      ...(messageType && { messageType }),
+    },
+    orderBy: { createdAt: "desc" },
+    take: 100, // take enough to get 30 unique dates
+  });
+
+  // Format as "10 December 2025"
+  const formattedDates: string[] = [];
+  const seen = new Set<string>();
+
+  for (const d of dates) {
+    const dateKey = d.createdAt.toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+
+    if (!seen.has(dateKey)) {
+      formattedDates.push(dateKey);
+      seen.add(dateKey);
+    }
+
+    if (formattedDates.length >= 30) break;
+  }
+
+  return formattedDates;
+}
+
+
+
+export async function getTodaysMessages(userId: string, messageType?: string) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0); 
+
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1); 
+
+  return await prisma.chatMessage.findMany({
+    where: {
+      userId,
+      createdAt: {
+        gte: today,       
+        lt: tomorrow,     
+      },
+      ...(messageType && { messageType }),
+    },
+    orderBy: { createdAt: "asc" }, 
+  });
+}
+
 
 /**
  * Generate workout plan for user
@@ -116,7 +185,7 @@ export async function generateWorkoutPlan(userId: string, userInput: string) {
   // Generate workout plan
   const workoutPlan = await systeamAi(
     `${context}Create a detailed workout plan based on: ${userInput}`,
-    'gemini-2.5-flash',
+   
     {
       systemInstruction: `You are an expert fitness trainer. Create detailed, personalized workout plans.
 Include:
@@ -172,4 +241,160 @@ export async function deleteAllChatHistory(userId: string, messageType?: string)
       ...(messageType && { messageType }),
     },
   });
+}
+
+
+
+
+export async function handlePreWorkoutSuggestion(userId: string) {
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+
+  const existing = await prisma.chatMessage.findFirst({
+    where: {
+      userId,
+      messageType: "pre_workout",
+      createdAt: { gte: todayStart },
+    },
+  });
+
+  if (existing) {
+    return existing; 
+  }
+
+  
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      workoutSessions: {
+        orderBy: { sessionDate: "desc" },
+        take: 30,
+        include: { exerciseSets: true },
+      },
+      weeklyPlans: {
+        where: { isActive: true },
+        include: {
+          workoutDays: {
+            include: {
+              exercises: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!user) throw new Error("User not found");
+
+  const activePlan = user.weeklyPlans[0] ?? null;
+
+  
+  const today = new Date();
+  const jsDay = today.getDay();
+  const prismaDay = jsDay === 0 ? 7 : jsDay;
+
+  const todaysWorkout =
+    activePlan?.workoutDays.find((d) => d.dayOfWeek === prismaDay) || null;
+
+  
+  const prompt = preWorkoutPrompt(
+    {
+      name: user.name,
+      level: user.level,
+      weight: user.weight,
+      height: user.height,
+      gender: user.gender,
+      currentGoal: user.currentGoal,
+    },
+    activePlan,
+    user.workoutSessions,
+    todaysWorkout
+  );
+
+  // -------- 5. AI Call --------
+  const aiResponse = await systeamAi(prompt, {
+    systemInstruction: "You are the Solo-Leveling Training System.",
+    temperature: 0.65,
+    maxOutputTokens: 512,
+  });
+
+  // -------- 6. Save AI response --------
+  const saved = await createChatMessage({
+    userId,
+    role: "assistant",
+    content: aiResponse as string,
+    messageType: "pre_workout",
+  });
+
+  return saved;
+}
+
+
+
+
+
+export async function handlePostWorkoutSuggestion(userId: string) {
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const todayEnd = new Date();
+  todayEnd.setHours(23, 59, 59, 999);
+
+  // -------- Prevent multiple post-workout messages today --------
+  const existing = await prisma.chatMessage.findFirst({
+    where: {
+      userId,
+      messageType: "post_workout",
+      createdAt: { gte: todayStart, lte: todayEnd },
+    },
+  });
+
+  if (existing) return existing;
+
+  // -------- Fetch user + last 30 sessions --------
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      workoutSessions: {
+        orderBy: { sessionDate: "desc" },
+        take: 30,
+        include: { exerciseSets: true },
+      },
+    },
+  });
+
+  if (!user) throw new Error("User not found");
+
+  // -------- Get today's session --------
+  const todaysSession = await prisma.workoutSession.findFirst({
+    where: {
+      userId,
+      sessionDate: { gte: todayStart, lte: todayEnd },
+    },
+    include: { exerciseSets: true, workoutDay: { include: { exercises: true } } },
+    orderBy: { startedAt: "desc" },
+  });
+
+  if (!todaysSession) throw new Error("No workout session found for today");
+
+  const plannedExercises = todaysSession.workoutDay?.exercises || [];
+
+  // -------- Build prompt --------
+  const prompt = postWorkoutPrompt(user, todaysSession, plannedExercises, user.workoutSessions);
+
+  // -------- Call AI --------
+  const aiResponse = await systeamAi(prompt, {
+    systemInstruction: "You are the Solo-Leveling Training System.",
+    temperature: 0.65,
+    maxOutputTokens: 512,
+  });
+
+  // -------- Save AI message --------
+  const saved = await createChatMessage({
+    userId,
+    role: "assistant",
+    content: aiResponse as string,
+    messageType: "post_workout",
+  });
+
+  return saved;
 }

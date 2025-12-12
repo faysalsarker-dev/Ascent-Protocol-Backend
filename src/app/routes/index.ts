@@ -8,6 +8,7 @@ import plannedExerciseRoutes from "../modules/Planned-exercise/planned-exercise.
 import workoutSessionRoutes from "../modules/Workout-session/workout-session.routes";
 import exerciseSetRoutes from "../modules/Exercise-set/exercise-set.routes";
 import systeamAi from "../modules/Ai-coach/ai-coach.routes";
+import dashboardRoutes from "../modules/dashboard/dashboard.routes";
 
 
 const router = express.Router();
@@ -51,6 +52,10 @@ const moduleRoutes: ModuleRoute[] = [
   {
     path: "/api/systeam-ai",
     route: systeamAi,
+  },
+  {
+    path: "/api/dashboard",
+    route: dashboardRoutes,
   },
 ];
 

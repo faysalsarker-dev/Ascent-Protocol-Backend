@@ -259,10 +259,18 @@ class WorkoutSessionService {
      * Get current in-progress session for user
      */
     static async getCurrentSession(userId) {
+        const startOfToday = new Date();
+        startOfToday.setHours(0, 0, 0, 0);
+        const endOfToday = new Date();
+        endOfToday.setHours(23, 59, 59, 999);
         const session = await prisma_1.prisma.workoutSession.findFirst({
             where: {
                 userId,
                 status: client_1.WorkoutStatus.IN_PROGRESS,
+                startedAt: {
+                    gte: startOfToday,
+                    lte: endOfToday,
+                },
             },
             include: {
                 workoutDay: {
@@ -281,7 +289,7 @@ class WorkoutSessionService {
             },
             orderBy: { startedAt: 'desc' },
         });
-        return session ?? "NOT START";
+        return session ?? null;
     }
     static async getLastSession(userId, dayOfWeek) {
         // Find the most recent session for the same dayOfWeek

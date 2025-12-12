@@ -13,6 +13,7 @@ declare function register(data: {
         name: string | null;
         id: string;
         role: import("@prisma/client").$Enums.UserRole;
+        avatar: string | null;
         createdAt: Date;
     };
 }>;
@@ -46,6 +47,9 @@ declare function getCurrentUser(userId: string): Promise<{
         avatar: string | null;
         level: number;
         xp: number;
+        totalWorkouts: number;
+        currentStreak: number;
+        longestStreak: number;
         dateOfBirth: Date | null;
         weight: number | null;
         height: number | null;

@@ -5,22 +5,21 @@ const ai = new GoogleGenAI({});
 
 
 const DEFAULT_CONFIG = {
-  // A reasonable default system instruction for general Q&A
+  
   systemInstruction: "You are a helpful, concise, and expert AI assistant.", 
   
-  // A moderate temperature for balance between creativity and accuracy
+  
   temperature: 0.7, 
   
-  // Set a maximum response length to save tokens and ensure performance
+ 
   maxOutputTokens: 1024, 
 };
 
 export async function systeamAi(
-  content: string , 
-  model: string = DEFAULT_MODEL, 
+  input: string , 
   config: GenerateContentParameters['config'] = {}
 ) {
-  // Merge the default config with any user-provided config
+
   const finalConfig = {
     ...DEFAULT_CONFIG,
     ...config,
@@ -28,8 +27,8 @@ export async function systeamAi(
   
   try {
     const response = await ai.models.generateContent({
-      model: model,
-      contents: content,
+      model: DEFAULT_MODEL,
+      contents: input,
       config: finalConfig,
     });
     
