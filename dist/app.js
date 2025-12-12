@@ -16,8 +16,8 @@ const app = (0, express_1.default)();
 // CORS configuration
 app.use((0, cors_1.default)({
     origin: process.env.FRONTEND_URL
-        ? [process.env.FRONTEND_URL, "http://localhost:3000", "http://localhost:5173"]
-        : ["http://localhost:3000", "http://localhost:5173", "http://192.168.0.127:3000"],
+        ? [process.env.FRONTEND_URL, "http://localhost:3000", "http://localhost:5173", "https://ascent-protocal.vercel.app"]
+        : ["http://localhost:3000", "http://localhost:5173", "http://192.168.0.127:3000", "https://ascent-protocal.vercel.app"],
     credentials: true,
 }));
 // Body parsing middleware

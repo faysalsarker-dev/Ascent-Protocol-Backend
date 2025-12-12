@@ -6,27 +6,37 @@ function preWorkoutPrompt(user, activePlan, last30Sessions, todaysWorkout) {
 User Profile:
 - Name: ${user.name}
 - Level: ${user.level}
-- Goal: ${user.currentGoal || "N/A"}
+- Goal: ${user.currentGoal ?? "N/A"}
 - Weight: ${user.weight ?? "N/A"} kg
 - Height: ${user.height ?? "N/A"} cm
 - Gender: ${user.gender ?? "N/A"}
 
 Active Workout Plan:
-${activePlan ? activePlan.workoutDays.map(d => `
+${activePlan
+        ? activePlan.workoutDays
+            .map((d) => `
 • Day ${d.dayOfWeek}: ${d.name}
   Exercises: ${d.exercises.length}
-`).join("") : "No active plan"}
+`)
+            .join("")
+        : "No active plan"}
 
 Today’s Workout Split:
-${todaysWorkout ? todaysWorkout.exercises.map(ex => `
+${todaysWorkout
+        ? todaysWorkout.exercises
+            .map((ex) => `
 • ${ex.exerciseName} (${ex.muscleGroup})
   Sets: ${ex.targetSets}, Reps: ${ex.targetReps}, Weight: ${ex.targetWeight ?? "N/A"}
-`).join("") : "Rest Day"}
+`)
+            .join("")
+        : "Rest Day"}
 
 Last 30-Day Performance:
-${last30Sessions.map(s => `
+${last30Sessions
+        .map((s) => `
 • ${s.dayName} — Volume: ${s.totalVolume}, Sets: ${s.totalSets}, Energy: ${s.energyLevel ?? "N/A"}
-`).join("")}
+`)
+        .join("")}
 `;
     return `
 You are a SOLO-LEVELING style AI system — a mix of:

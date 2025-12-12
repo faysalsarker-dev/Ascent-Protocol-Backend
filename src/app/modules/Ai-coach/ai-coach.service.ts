@@ -296,18 +296,36 @@ export async function handlePreWorkoutSuggestion(userId: string) {
   const todaysWorkout =
     activePlan?.workoutDays.find((d) => d.dayOfWeek === prismaDay) || null;
 
+
+
+const safeSessions = user.workoutSessions.map(s => ({
+  dayName: s.dayName,
+  totalVolume: s.totalVolume ?? 0,
+  totalSets: s.totalSets ?? 0,
+  energyLevel: s.energyLevel != null ? String(s.energyLevel) : null, 
+}));
+
+
+
+
+const safeUser = {
+  ...user,
+  name: user.name ?? "Unknown",
+  currentGoal: user.currentGoal ?? "N/A",
+  weight: user.weight ?? null,  
+  height: user.height ?? null, 
+  gender: user.gender ?? null,  
+};
+
+
+
+
+
   
   const prompt = preWorkoutPrompt(
-    {
-      name: user.name,
-      level: user.level,
-      weight: user.weight,
-      height: user.height,
-      gender: user.gender,
-      currentGoal: user.currentGoal,
-    },
+   safeUser,
     activePlan,
-    user.workoutSessions,
+    safeSessions,
     todaysWorkout
   );
 
@@ -378,8 +396,48 @@ export async function handlePostWorkoutSuggestion(userId: string) {
 
   const plannedExercises = todaysSession.workoutDay?.exercises || [];
 
-  // -------- Build prompt --------
-  const prompt = postWorkoutPrompt(user, todaysSession, plannedExercises, user.workoutSessions);
+
+
+
+// 1. Safe user
+const safeUser = {
+  name: user.name ?? "Unknown",
+  level: user.level ?? 1,           
+  currentGoal: user.currentGoal ?? "N/A",
+  weight: user.weight ?? null,
+  height: user.height ?? null,
+  gender: user.gender ?? null,
+};
+
+// 2. Safe sessions
+const safeSessions = user.workoutSessions.map(s => ({
+  dayName: s.dayName,
+  totalVolume: s.totalVolume ?? 0,
+  totalSets: s.totalSets ?? 0,
+ energyLevel: s.energyLevel != null ? String(s.energyLevel) : "N/A",
+}));
+
+
+
+const safeTodaysSession = todaysSession
+  ? {
+      exerciseSets: todaysSession.exerciseSets.map(es => ({
+        exerciseName: es.exerciseName,
+        muscleGroup: es.muscleGroup,
+        targetSets: es.setNumber ?? 0,       
+        targetReps: es.reps ?? 0,            
+        targetWeight: es.weight ?? 0,         
+      })),
+    }
+  : null;
+
+
+
+// 3. Call prompt with safe objects
+const prompt = postWorkoutPrompt(safeUser, safeTodaysSession, plannedExercises, safeSessions);
+
+
+
 
   // -------- Call AI --------
   const aiResponse = await systeamAi(prompt, {

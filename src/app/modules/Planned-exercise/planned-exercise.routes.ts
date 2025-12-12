@@ -44,3 +44,6 @@ router.post('/:exerciseId/duplicate', PlannedExerciseController.duplicateExercis
 
 export default router;
 
+
+
+

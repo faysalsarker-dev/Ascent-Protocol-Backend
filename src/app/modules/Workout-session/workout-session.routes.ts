@@ -59,3 +59,6 @@ router.delete('/:sessionId', WorkoutSessionController.deleteSession);
 
 export default router;
 
+
+
+

@@ -9,6 +9,7 @@ import workoutSessionRoutes from "../modules/Workout-session/workout-session.rou
 import exerciseSetRoutes from "../modules/Exercise-set/exercise-set.routes";
 import systeamAi from "../modules/Ai-coach/ai-coach.routes";
 import dashboardRoutes from "../modules/dashboard/dashboard.routes";
+import adminRoutes from "../modules/admin/admin.routes";
 
 
 const router = express.Router();
@@ -56,6 +57,10 @@ const moduleRoutes: ModuleRoute[] = [
   {
     path: "/api/dashboard",
     route: dashboardRoutes,
+  },
+  {
+    path: "/api/admin",
+    route: adminRoutes,
   },
 ];
 

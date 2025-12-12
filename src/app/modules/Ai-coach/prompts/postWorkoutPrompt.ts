@@ -1,23 +1,61 @@
+interface User {
+  name: string;
+  level: number; // keep number if that's what your DB uses
+  currentGoal?: string | null;
+  weight?: number | null;
+  height?: number | null;
+  gender?: string | null;
+}
+
+interface ExerciseSet {
+  exerciseName: string;
+  muscleGroup: string;
+  plannedSets?: number;
+  completedSets?: number;
+  plannedReps?: number;
+  completedReps?: number;
+  weight?: number;
+}
+
+interface Session {
+  dayName: string;
+  totalVolume: number;
+  totalSets: number;
+  energyLevel?: string;
+}
+
+interface TodaysSession {
+  exerciseSets: ExerciseSet[];
+}
+
 export function postWorkoutPrompt(
-  user: any,
-  todaysSession: any,
-  plannedExercises: any[],
-  last30Sessions: any[]
+  user: User,
+  todaysSession: TodaysSession | null,
+  plannedExercises: ExerciseSet[],
+  last30Sessions: Session[]
 ) {
   const sessionText = todaysSession
-    ? todaysSession.exerciseSets.map((set: any) => `
+    ? todaysSession.exerciseSets
+        .map(
+          (set: ExerciseSet) => `
 • ${set.exerciseName} (${set.muscleGroup})
   Planned Sets: ${set.plannedSets ?? "N/A"}
   Completed Sets: ${set.completedSets ?? "N/A"}
   Planned Reps: ${set.plannedReps ?? "N/A"}
   Completed Reps: ${set.completedReps ?? "N/A"}
   Weight: ${set.weight ?? "N/A"}
-`).join("")
+`
+        )
+        .join("")
     : "No session data";
 
-  const last30Text = last30Sessions.map((s) => `
+  const last30Text = last30Sessions
+    .map(
+      (s: Session) => `
 • ${s.dayName} — Volume: ${s.totalVolume}, Sets: ${s.totalSets}, Energy: ${s.energyLevel ?? "N/A"}
-`).join("\n");
+`
+    )
+    .join("\n");
 
   return `
 You are a SOLO-LEVELING style AI system — a mix of:
@@ -37,7 +75,7 @@ Your job:
 User Profile:
 - Name: ${user.name}
 - Level: ${user.level}
-- Goal: ${user.currentGoal || "N/A"}
+- Goal: ${user.currentGoal ?? "N/A"}
 
 Today's Session:
 ${sessionText}

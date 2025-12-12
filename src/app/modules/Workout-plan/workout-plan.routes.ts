@@ -50,3 +50,6 @@ router.delete('/:planId', WorkoutPlanController.deletePlan);
 
 export default router;
 
+
+
+

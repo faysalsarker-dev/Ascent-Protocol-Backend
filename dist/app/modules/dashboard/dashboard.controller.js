@@ -73,7 +73,7 @@ const dashboardService = __importStar(require("./dashboard.service"));
  * }
  */
 exports.getDashboardStats = (0, catchAsync_1.default)(async (req, res) => {
-    const userId = req.user?.id; // Assuming auth middleware adds user to req
+    const userId = req.user?.userId;
     if (!userId) {
         return (0, response_1.sendError)(res, 'User not authenticated', "401");
     }
@@ -128,7 +128,7 @@ exports.getDashboardStats = (0, catchAsync_1.default)(async (req, res) => {
  * }
  */
 exports.getVolumeChart = (0, catchAsync_1.default)(async (req, res) => {
-    const userId = req.user?.id;
+    const userId = req.user?.userId;
     if (!userId) {
         return (0, response_1.sendError)(res, 'User not authenticated', "401");
     }
@@ -188,7 +188,7 @@ exports.getVolumeChart = (0, catchAsync_1.default)(async (req, res) => {
  * }
  */
 exports.getMuscleDistribution = (0, catchAsync_1.default)(async (req, res) => {
-    const userId = req.user?.id;
+    const userId = req.user?.userId;
     const period = req.query.period || '3months';
     if (!userId) {
         return (0, response_1.sendError)(res, 'User not authenticated', "401");
@@ -238,7 +238,7 @@ exports.getMuscleDistribution = (0, catchAsync_1.default)(async (req, res) => {
  * }
  */
 exports.getRecentWorkouts = (0, catchAsync_1.default)(async (req, res) => {
-    const userId = req.user?.id;
+    const userId = req.user?.userId;
     const limit = parseInt(req.query.limit) || 10;
     if (!userId) {
         return (0, response_1.sendError)(res, 'User not authenticated', "401");
@@ -287,7 +287,7 @@ exports.getRecentWorkouts = (0, catchAsync_1.default)(async (req, res) => {
  * }
  */
 exports.getPersonalRecords = (0, catchAsync_1.default)(async (req, res) => {
-    const userId = req.user?.id;
+    const userId = req.user?.userId;
     if (!userId) {
         return (0, response_1.sendError)(res, 'User not authenticated', "401");
     }
@@ -312,7 +312,7 @@ exports.getPersonalRecords = (0, catchAsync_1.default)(async (req, res) => {
  * }
  */
 exports.getDashboardOverview = (0, catchAsync_1.default)(async (req, res) => {
-    const userId = req.user?.id;
+    const userId = req.user?.userId;
     if (!userId) {
         return (0, response_1.sendError)(res, 'User not authenticated', "401");
     }

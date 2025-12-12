@@ -44,3 +44,6 @@ router.delete('/:dayId', WorkoutDayController.deleteWorkoutDay);
 
 export default router;
 
+
+
+

@@ -13,6 +13,7 @@ const workout_session_routes_1 = __importDefault(require("../modules/Workout-ses
 const exercise_set_routes_1 = __importDefault(require("../modules/Exercise-set/exercise-set.routes"));
 const ai_coach_routes_1 = __importDefault(require("../modules/Ai-coach/ai-coach.routes"));
 const dashboard_routes_1 = __importDefault(require("../modules/dashboard/dashboard.routes"));
+const admin_routes_1 = __importDefault(require("../modules/admin/admin.routes"));
 const router = express_1.default.Router();
 const moduleRoutes = [
     {
@@ -50,6 +51,10 @@ const moduleRoutes = [
     {
         path: "/api/dashboard",
         route: dashboard_routes_1.default,
+    },
+    {
+        path: "/api/admin",
+        route: admin_routes_1.default,
     },
 ];
 moduleRoutes.forEach((route) => {
